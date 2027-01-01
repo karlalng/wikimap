@@ -460,7 +460,7 @@ function setArticles(items){
   updatePointVisibility();
 }
 function updatePointVisibility(){
-  if(!map.getLayer("points")) return;
+  if(!map.getLayer("points") || !map.getLayer("points-hit")) return;
   const zoom=map.getZoom();
   const count=currentResults.length;
   let mode="none";
@@ -473,8 +473,11 @@ function updatePointVisibility(){
     else mode=zoom>=13 ? "all" : (zoom>=11 ? "heritage" : "none");
   }
 
-  map.setLayoutProperty("points","visibility",mode==="none" ? "none" : "visible");
+  const visibility=mode==="none" ? "none" : "visible";
+  map.setLayoutProperty("points","visibility",visibility);
+  map.setLayoutProperty("points-hit","visibility",visibility);
   map.setFilter("points",mode==="heritage" ? ["==",["get","heritage"],true] : null);
+  map.setFilter("points-hit",mode==="heritage" ? ["==",["get","heritage"],true] : null);
 }
 
 function wikiIconSVG(){
@@ -804,23 +807,23 @@ map.on("load", ()=>{
       "circle-stroke-width":2.5,"circle-stroke-color":"#fff",
       "circle-opacity":0.95
     }});
+  // A transparent, larger hit layer keeps desktop and touch clicks forgiving.
+  map.addLayer({id:"points-hit",type:"circle",source:"wiki",
+    paint:{"circle-color":"#000","circle-radius":24,"circle-opacity":0.01}});
   updatePointVisibility();
   map.addSource("selected-article",{type:"geojson",data:{type:"FeatureCollection",features:[]}});
   map.addLayer({id:"selected-article",type:"circle",source:"selected-article",
     paint:{"circle-color":"#ffd60a","circle-radius":11,"circle-stroke-width":4,"circle-stroke-color":"#007aff","circle-opacity":1}});
 
   // interactions
-  map.on("click", e=>{
-    const x=e.point.x, y=e.point.y;
-    const nearby=map.queryRenderedFeatures([[x-22,y-22],[x+22,y+22]],{layers:["points"]});
-    if(!nearby.length) return;
-    const p=nearby[0].properties;
-    const c=nearby[0].geometry.coordinates;
+  map.on("click","points-hit", e=>{
+    const p=e.features[0].properties;
+    const c=e.features[0].geometry.coordinates;
     const ref=userLoc||map.getCenter();
     openDetail({pageid:p.pageid, title:p.title, lat:c[1], lon:c[0],
       dist:haversine(ref.lat,ref.lng,c[1],c[0])});
   });
-  ["points"].forEach(l=>{
+  ["points-hit"].forEach(l=>{
     map.on("mouseenter",l,()=>map.getCanvas().style.cursor="pointer");
     map.on("mouseleave",l,()=>map.getCanvas().style.cursor="");
   });
