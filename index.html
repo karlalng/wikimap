@@ -212,11 +212,6 @@
 
 <div class="controls">
   <button class="ctrl-btn" id="pitch" title="Toggle 3D map" aria-label="Toggle 3D map">3D</button>
-  <button class="ctrl-btn" id="show-nearby" title="Show nearby articles" aria-label="Show nearby articles">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M4 5.5 9 3l6 2.5L20 3v15.5l-5 2.5-6-2.5-5 2.5z"/><path d="M9 3v15.5M15 5.5V21"/>
-    </svg>
-  </button>
   <button class="ctrl-btn" id="recenter" title="Center on my location" aria-label="Center on my location">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
@@ -563,7 +558,7 @@ function clearSelectedArticle(){
 function selectPlaceResult(place){
   document.getElementById("filter").value="";
   clearSelectedArticle();
-  setSheet("peek");
+  setSheet("hidden");
   setTimeout(()=>{
     if(Array.isArray(place.bbox) && place.bbox.length===4){
       map.fitBounds([[place.bbox[0],place.bbox[1]],[place.bbox[2],place.bbox[3]]],{padding:{top:70,right:30,bottom:150,left:30},duration:900,maxZoom:14});
@@ -666,7 +661,7 @@ function closeDetail(){
   detail.classList.remove("open");
   detail.style.transform="";
   detail.style.transition="transform .36s cubic-bezier(.32,.72,0,1)";
-  setSheet("half");
+  setSheet("hidden");
 }
 document.getElementById("d-close").addEventListener("click",closeDetail);
 (function detailDrag(){
@@ -789,7 +784,6 @@ document.getElementById("recenter").addEventListener("click", async ()=>{
 document.getElementById("pitch").addEventListener("click", ()=>{
   map.easeTo({pitch:map.getPitch()>10 ? 0 : 45,duration:500});
 });
-document.getElementById("show-nearby").addEventListener("click", ()=>setSheet("half"));
 
 // ---------- map load: sources + layers ----------
 map.on("load", ()=>{
@@ -842,6 +836,7 @@ document.getElementById("filter").addEventListener("input",e=>{
   }
   globalSearchTimer=setTimeout(()=>runGlobalSearch(query),350);
 });
+document.getElementById("filter").addEventListener("focus",()=>setSheet("half"));
 document.getElementById("filter").addEventListener("keydown",e=>{
   if(e.key!=="Enter") return;
   const first=lastGlobalResults.places[0] || lastGlobalResults.articles.find(a=>Number.isFinite(a.lat));
@@ -855,8 +850,8 @@ document.getElementById("filter").addEventListener("keydown",e=>{
   const sheet=document.getElementById("sheet");
   const grab=document.getElementById("grabber");
   const vh=()=>window.innerHeight;
-  const snaps=()=>({ full:0, half:vh()*0.42, peek:vh()*0.88-120 }); // translateY px (0=full open)
-  let current="half", startY=0, startT=0, dragging=false;
+  const snaps=()=>({ hidden:vh()*0.92, full:0, half:vh()*0.42, peek:vh()*0.88-120 }); // translateY px (0=full open)
+  let current="hidden", startY=0, startT=0, dragging=false;
 
   window.setSheet=function(name){
     current=name;
@@ -876,7 +871,7 @@ document.getElementById("filter").addEventListener("keydown",e=>{
     if(!dragging) return;
     const y=(e.touches?e.touches[0].clientY:e.clientY);
     let t=startT+(y-startY);
-    t=Math.max(0, Math.min(vh()*0.88-120, t));
+    t=Math.max(0, Math.min(snaps().hidden, t));
     sheet.style.transform=`translateY(${t}px)`;
     if(e.cancelable) e.preventDefault();
   }
@@ -894,7 +889,7 @@ document.getElementById("filter").addEventListener("keydown",e=>{
   grab.addEventListener("pointerdown",onDown);
   grab.addEventListener("touchstart",onDown,{passive:true});
   window.addEventListener("resize",()=>setSheet(current));
-  setSheet("half");
+  setSheet("hidden");
 })();
 </script>
 </body>
