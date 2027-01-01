@@ -107,6 +107,943 @@
   }
   .user-dot.has-heading .heading{opacity:1;}
   .article-dot{
+    width:28px;height:28px;padding:0;border:0;border-radius:50%;
+    background:transparent !important;box-shadow:none;cursor:pointer;
+    pointer-events:auto;position:relative;z-index:20;appearance:none;-webkit-appearance:none;
+  }
+  .article-dot::before{
+    content:"";position:absolute;left:9px;top:9px;width:10px;height:10px;
+    border:2px solid #fff;border-radius:50%;background:var(--dot-color,#ff3b30);
+    box-shadow:0 1px 4px rgba(0,0,0,.35);pointer-events:none;
+  }
+  .article-dot:active::before{transform:scale(.88);}
+  @keyframes locationPulse{
+    0%{transform:translate(-50%,-50%) scale(.55);opacity:.9}
+    70%{opacity:.22}
+    100%{transform:translate(-50%,-50%) scale(1.35);opacity:0}
+  }
+  @media(prefers-reduced-motion:reduce){.user-dot .pulse{animation:none;opacity:.45}}
+
+  /* Bottom sheet */
+  #sheet{
+    position:absolute;left:0;right:0;bottom:0;z-index:10;
+    height:88vh;
+    background:rgba(242,242,247,.94);backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%);
+    border-top-left-radius:24px;border-top-right-radius:24px;
+    box-shadow:0 -2px 24px rgba(0,0,0,0.16);
+    transform:translateY(0);
+    transition:transform .36s cubic-bezier(.32,.72,0,1);
+    display:flex;flex-direction:column;
+    touch-action:none;
+  }
+  .grabber-wrap{padding:8px 0 4px;cursor:grab;flex:0 0 auto;}
+  .grabber{width:36px;height:5px;border-radius:3px;background:var(--label3);margin:0 auto;}
+  .sheet-head{padding:0 16px 10px;flex:0 0 auto;}
+  .sheet-title{font-size:22px;font-weight:700;letter-spacing:-0.4px;margin:0 0 10px;}
+  .search{
+    display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.72);
+    border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:9px 15px;color:rgba(255,255,255,.72);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    box-shadow:0 0 12px rgba(0,0,0,.24);
+  }
+  .top-search{position:absolute;top:calc(var(--safe-top) + 74px);left:24px;right:24px;z-index:18;}
+  .search input{
+    border:none;background:transparent;outline:none;flex:1;font-size:17px;color:#fff;
+    font-family:inherit;
+  }
+  .search svg{width:18px;height:18px;flex:0 0 auto;}
+  .list{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:4px 0 calc(var(--safe-bottom) + 24px);}
+  .search-section{padding:14px 16px 5px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--label2);}
+  .search-kind{font-size:12px;color:var(--label2);margin-top:3px;text-transform:capitalize;}
+  .search-icon{width:42px;height:42px;border-radius:10px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;background:var(--sep);color:var(--blue);font-size:20px;font-weight:700;}
+  .search-icon.wiki{font-family:Georgia,serif;color:var(--label);}
+  .search-result-button{width:100%;border:0;background:transparent;color:inherit;text-align:left;font:inherit;}
+  .search-result-button:disabled{opacity:.55;}
+  .row{
+    display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer;
+    border-bottom:0.5px solid var(--sep);
+  }
+  .row:active{background:rgba(120,120,128,0.12);}
+  .row .thumb{
+    width:52px;height:52px;border-radius:10px;flex:0 0 auto;background:var(--sep);
+    object-fit:cover;display:flex;align-items:center;justify-content:center;color:var(--label3);
+    overflow:hidden;
+  }
+  .row .thumb svg{width:22px;height:22px;}
+  .row .meta{flex:1 1 auto;min-width:0;}
+  .row .r-title{font-family:Georgia,"Times New Roman",serif;font-size:17px;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .row .r-sub{font-size:13px;color:var(--label2);margin-top:2px;}
+  .heritage-label{color:var(--label);font-weight:700;}
+  .row .chev{color:var(--label3);flex:0 0 auto;}
+  .row .chev svg{width:14px;height:14px;}
+  .empty{padding:30px 20px;text-align:center;color:var(--label2);font-size:15px;}
+
+  /* Place detail card */
+  #detail{
+    position:absolute;left:0;right:0;bottom:0;z-index:15;
+    background:var(--bg);
+    border-top-left-radius:24px;border-top-right-radius:24px;
+    box-shadow:0 -2px 24px rgba(0,0,0,0.22);
+    transform:translateY(110%);
+    transition:transform .36s cubic-bezier(.32,.72,0,1);
+    padding:14px 22px calc(var(--safe-bottom) + 22px);
+    max-height:80vh;overflow-y:auto;
+  }
+  #detail.open{transform:translateY(0);}
+  .detail-grabber-wrap{
+    display:block;width:calc(100% + 32px);margin:-10px -16px 6px;padding:9px 0 7px;
+    border:0;background:transparent;cursor:grab;touch-action:none;
+  }
+  .detail-grabber-wrap:active{cursor:grabbing;}
+  .detail-grabber{width:36px;height:5px;border-radius:3px;background:var(--label3);margin:0 auto;}
+  .d-head{display:flex;align-items:flex-start;gap:12px;}
+  .d-titles{flex:1 1 auto;min-width:0;}
+  .d-title{font-family:Georgia,"Times New Roman",serif;font-size:30px;font-weight:400;letter-spacing:-0.4px;margin:0;line-height:1.12;}
+  .d-sub{font-size:14px;color:var(--label2);margin-top:3px;}
+  .d-close{
+    width:30px;height:30px;border-radius:50%;border:none;flex:0 0 auto;
+    background:var(--sep);color:var(--label2);cursor:pointer;font-size:17px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  #d-img{width:calc(100% + 44px);height:270px;object-fit:cover;border-radius:0;margin:-14px -22px 22px;background:var(--sep);display:none;}
+  #d-extract{font-size:17px;line-height:1.7;color:var(--label);margin:4px 0 14px;}
+  .d-actions{display:flex;gap:10px;}
+  .btn{
+    flex:1;text-align:center;padding:12px;border-radius:12px;font-size:16px;font-weight:600;
+    text-decoration:none;cursor:pointer;border:none;font-family:inherit;
+  }
+  .btn-primary{background:#fff;color:#000;border:1px solid rgba(0,0,0,.12);font-family:Georgia,"Times New Roman",serif;font-size:18px;}
+  .btn-secondary{background:#fff;color:#000;border:1px solid rgba(0,0,0,.12);font-family:Georgia,"Times New Roman",serif;font-size:18px;}
+  .skeleton{color:var(--label3);}
+  .maplibregl-ctrl-attrib{font-size:10px;}
+</style>
+</head>
+<body>
+<div id="map"></div>
+
+<div class="controls">
+  <button class="ctrl-btn" id="pitch" title="Toggle 3D map" aria-label="Toggle 3D map">3D</button>
+  <button class="ctrl-btn" id="recenter" title="Center on my location" aria-label="Center on my location">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
+    </svg>
+  </button>
+</div>
+
+<div class="map-legend" aria-label="Map marker legend">
+  <span class="legend-item"><span class="legend-dot heritage"></span>Heritage</span>
+  <span class="legend-item"><span class="legend-dot other"></span>Other</span>
+</div>
+
+<div id="toast"></div>
+
+<!-- Floating Maps-style search field -->
+<div class="search top-search">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg>
+  <input id="filter" type="search" placeholder="Search Maps" autocomplete="off" enterkeyhint="search" />
+</div>
+
+<!-- Bottom sheet -->
+<div id="sheet">
+  <div class="grabber-wrap" id="grabber"><div class="grabber"></div></div>
+  <div class="sheet-head">
+    <h1 class="sheet-title">Nearby</h1>
+  </div>
+  <div class="list" id="list"><div class="empty">Finding your location…</div></div>
+</div>
+
+<!-- Place detail card -->
+<div id="detail">
+  <button class="detail-grabber-wrap" id="detail-grabber" aria-label="Minimize article details">
+    <span class="detail-grabber"></span>
+  </button>
+  <div class="d-head">
+    <div class="d-titles">
+      <h2 class="d-title" id="d-title">—</h2>
+      <div class="d-sub" id="d-sub"></div>
+    </div>
+    <button class="d-close" id="d-close" aria-label="Close">✕</button>
+  </div>
+  <img id="d-img" alt="" />
+  <p id="d-extract" class="skeleton">Loading…</p>
+  <div class="d-actions">
+    <a id="d-open" class="btn btn-primary" target="_blank" rel="noopener">Open in Wikipedia</a>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+// ---------- config ----------
+// Free token from https://account.mapbox.com (free tier: ~50k map loads/month).
+// Paste the PUBLIC token (starts with "pk."). See deploy note about URL-restricting it.
+const MAPBOX_TOKEN = "pk.eyJ1Ijoia2FybGFsZXUiLCJhIjoiY21hNHVvM3BjMDllYzJscTFxaXpvdXR0NiJ9.6xoq451g1SU4gy3lb_Xm7A";
+const MAPBOX_TILES = `https://api.mapbox.com/styles/v1/mapbox/streets-v12/tiles/512/{z}/{x}/{y}@2x?access_token=${MAPBOX_TOKEN}`;
+const WIKI_LANG = "en"; // change to es, fr, de, etc. for another Wikipedia edition
+const API = `https://${WIKI_LANG}.wikipedia.org/w/api.php`;
+const MAX_RADIUS = 10000;   // MediaWiki geosearch hard cap (meters)
+const MIN_RADIUS = 500;
+const GS_LIMIT = 500;       // geosearch hard cap
+const DEFAULT_CENTER = [-73.9857, 40.7484]; // fallback: NYC (Empire State) if location denied
+
+// ---------- state ----------
+let userLoc = null;               // {lng,lat}
+let currentResults = [];          // [{pageid,title,lat,lon,dist(from user)}]
+const detailsCache = new Map();   // pageid -> {thumb, extract}
+const queryCache = new Map();     // key -> results
+const heritageCache = new Map();  // pageid -> boolean (Wikidata P1435)
+let lastQueryKey = null;
+let searchGeneration = 0;
+let globalSearchGeneration = 0;
+let globalSearchTimer = null;
+let lastGlobalResults = {places:[],articles:[]};
+let circleSet = false;
+let userMarker = null;
+let locationWatchId = null;
+let locationCentered = false;
+let headingListening = false;
+let articleMarkers = new Map();
+
+// ---------- map ----------
+mapboxgl.accessToken = MAPBOX_TOKEN;
+const map = new mapboxgl.Map({
+  container: "map",
+  style:{
+    version:8,
+    sources:{
+      "mapbox-streets":{
+        type:"raster",
+        tiles:[MAPBOX_TILES],
+        tileSize:512,
+        attribution:"© Mapbox © OpenStreetMap"
+      }
+    },
+    layers:[{id:"mapbox-streets",type:"raster",source:"mapbox-streets"}]
+  },
+  center: DEFAULT_CENTER,
+  zoom: 16
+});
+map.dragRotate.disable();
+map.touchZoomRotate.disableRotation();
+
+// ---------- helpers ----------
+function toast(msg, ms = 2600){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove("show"), ms);
+}
+function haversine(lat1,lng1,lat2,lng2){
+  const R=6371000, toR=Math.PI/180;
+  const dLat=(lat2-lat1)*toR, dLng=(lng2-lng1)*toR;
+  const a=Math.sin(dLat/2)**2+Math.cos(lat1*toR)*Math.cos(lat2*toR)*Math.sin(dLng/2)**2;
+  return 2*R*Math.asin(Math.sqrt(a));
+}
+function fmtDist(m){
+  if(m<1000) return Math.round(m)+" m";
+  return (m/1000).toFixed(m<10000?1:0)+" km";
+}
+function circlePolygon(lng,lat,radius,points=72){
+  const coords=[], R=6378137, d=radius/R, latR=lat*Math.PI/180, lngR=lng*Math.PI/180;
+  for(let i=0;i<=points;i++){
+    const b=2*Math.PI*i/points;
+    const la=Math.asin(Math.sin(latR)*Math.cos(d)+Math.cos(latR)*Math.sin(d)*Math.cos(b));
+    const lo=lngR+Math.atan2(Math.sin(b)*Math.sin(d)*Math.cos(latR), Math.cos(d)-Math.sin(latR)*Math.sin(la));
+    coords.push([lo*180/Math.PI, la*180/Math.PI]);
+  }
+  return {type:"Feature",geometry:{type:"Polygon",coordinates:[coords]}};
+}
+function viewportRadius(){
+  const b=map.getBounds(), c=map.getCenter();
+  let r=haversine(c.lat,c.lng,b.getNorth(),c.lng);
+  return Math.min(MAX_RADIUS, Math.max(MIN_RADIUS, Math.round(r)));
+}
+
+// ---------- Wikipedia API ----------
+// NOTE: origin=* performs anonymous CORS. We do NOT set custom headers
+// (e.g. User-Agent) from the browser — that would trigger a CORS preflight
+// the API rejects for this simple GET.
+async function geosearch(lng,lat,radius){
+  const url = `${API}?action=query&list=geosearch&gscoord=${lat}%7C${lng}`+
+              `&gsradius=${radius}&gslimit=${GS_LIMIT}&format=json&origin=*`;
+  const res = await fetch(url);
+  if(!res.ok) throw new Error("geosearch "+res.status);
+  const j = await res.json();
+  return (j.query && j.query.geosearch) ? j.query.geosearch : [];
+}
+async function searchPlaces(query){
+  const center = map.getCenter();
+  const url = `https://api.mapbox.com/search/geocode/v6/forward?q=${encodeURIComponent(query)}`+
+              `&access_token=${MAPBOX_TOKEN}&autocomplete=true&limit=5`+
+              `&types=country,region,place,locality,neighborhood&proximity=${center.lng},${center.lat}`;
+  const res = await fetch(url);
+  if(!res.ok) throw new Error("place search "+res.status);
+  const json = await res.json();
+  return (json.features || []).map(feature=>{
+    const p = feature.properties || {};
+    return {
+      id:feature.id,
+      label:p.full_address || [p.name,p.place_formatted].filter(Boolean).join(", ") || "Unnamed place",
+      kind:p.feature_type || "place",
+      center:feature.geometry && feature.geometry.coordinates,
+      bbox:feature.bbox || p.bbox || null
+    };
+  }).filter(place=>Array.isArray(place.center));
+}
+async function searchWikipedia(query){
+  const url = `${API}?action=query&generator=search&gsrsearch=${encodeURIComponent(query)}`+
+              `&gsrnamespace=0&gsrlimit=7&prop=coordinates%7Cpageimages%7Cextracts`+
+              `&coprimary=primary&piprop=thumbnail&pithumbsize=120`+
+              `&exintro=1&explaintext=1&exchars=100&format=json&origin=*`;
+  const res = await fetch(url);
+  if(!res.ok) throw new Error("article search "+res.status);
+  const json = await res.json();
+  return Object.values((json.query && json.query.pages) || {}).sort((a,b)=>(a.index||0)-(b.index||0)).map(page=>{
+    const c = page.coordinates && page.coordinates[0];
+    return {
+      pageid:page.pageid,title:page.title,lat:c ? c.lat : null,lon:c ? c.lon : null,
+      thumb:page.thumbnail ? page.thumbnail.source : null,extract:page.extract || ""
+    };
+  });
+}
+async function fetchDetails(pageid){
+  if(detailsCache.has(pageid)) return detailsCache.get(pageid);
+  const url = `${API}?action=query&pageids=${pageid}`+
+              `&prop=pageimages%7Cextracts&piprop=thumbnail&pithumbsize=480`+
+              `&exintro=1&explaintext=1&exchars=360&format=json&origin=*`;
+  const res = await fetch(url);
+  const j = await res.json();
+  const p = j.query.pages[pageid] || {};
+  const d = { thumb: p.thumbnail ? p.thumbnail.source : null, extract: p.extract || "" };
+  detailsCache.set(pageid, d);
+  return d;
+}
+async function fetchHeritageBatch(pageids){
+  const pageUrl = `${API}?action=query&pageids=${pageids.join("%7C")}`+
+                  `&prop=pageprops&ppprop=wikibase_item&format=json&origin=*`;
+  const pageRes = await fetch(pageUrl);
+  if(!pageRes.ok) throw new Error("pageprops "+pageRes.status);
+  const pageJson = await pageRes.json();
+  const pages = Object.values((pageJson.query && pageJson.query.pages) || {});
+  const qidToPageids = new Map();
+  pages.forEach(page=>{
+    const qid = page.pageprops && page.pageprops.wikibase_item;
+    if(!qid){ heritageCache.set(page.pageid, false); return; }
+    if(!qidToPageids.has(qid)) qidToPageids.set(qid, []);
+    qidToPageids.get(qid).push(page.pageid);
+  });
+  const qids = [...qidToPageids.keys()];
+  if(!qids.length) return;
+  const dataUrl = `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${qids.join("%7C")}`+
+                  `&props=claims&format=json&origin=*`;
+  const dataRes = await fetch(dataUrl);
+  if(!dataRes.ok) throw new Error("wikidata "+dataRes.status);
+  const dataJson = await dataRes.json();
+  qids.forEach(qid=>{
+    const claims = dataJson.entities && dataJson.entities[qid] && dataJson.entities[qid].claims;
+    const isHeritage = Boolean(claims && claims.P1435 && claims.P1435.some(c=>c.rank!=="deprecated"));
+    qidToPageids.get(qid).forEach(pageid=>heritageCache.set(pageid, isHeritage));
+  });
+}
+async function annotateHeritage(items, generation){
+  const unknown = items.filter(a=>!heritageCache.has(a.pageid)).map(a=>a.pageid);
+  for(let i=0;i<unknown.length;i+=50){
+    try{ await fetchHeritageBatch(unknown.slice(i,i+50)); }
+    catch(e){ /* keep ordinary styling if Wikidata is temporarily unavailable */ }
+    items.forEach(a=>{ if(heritageCache.has(a.pageid)) a.heritage=heritageCache.get(a.pageid); });
+    if(generation===searchGeneration) setArticles(items);
+  }
+  if(generation===searchGeneration) renderList(items);
+}
+
+// ---------- rendering: map source + list ----------
+function toFeatureCollection(items){
+  return {
+    type:"FeatureCollection",
+    features: items.map(a=>({
+      type:"Feature",
+      geometry:{type:"Point",coordinates:[a.lon,a.lat]},
+      properties:{ pageid:a.pageid, title:a.title, heritage:Boolean(a.heritage) }
+    }))
+  };
+}
+function setArticles(items){
+  const src = map.getSource("wiki");
+  if(src) src.setData(toFeatureCollection(items));
+  syncArticleMarkers(items);
+  updatePointVisibility();
+}
+function syncArticleMarkers(items){
+  const incoming=new Set(items.map(a=>a.pageid));
+  for(const [pageid,entry] of articleMarkers){
+    if(!incoming.has(pageid)){ entry.marker.remove(); articleMarkers.delete(pageid); }
+  }
+  items.forEach(a=>{
+    if(!Number.isFinite(a.lat) || !Number.isFinite(a.lon)) return;
+    let entry=articleMarkers.get(a.pageid);
+    if(!entry){
+      const el=document.createElement("button");
+      el.type="button"; el.className="article-dot"; el.title=a.title;
+      el.addEventListener("click",e=>{ e.preventDefault(); e.stopPropagation(); openDetail(el.__article); });
+      entry={marker:new mapboxgl.Marker({element:el,anchor:"center"}).setLngLat([a.lon,a.lat]).addTo(map),el,item:a};
+      articleMarkers.set(a.pageid,entry);
+    }
+    entry.item=a;
+    entry.el.__article=a;
+    entry.el.style.setProperty("--dot-color",a.heritage ? "#ff9500" : "#ff3b30");
+  });
+}
+function updatePointVisibility(){
+  if(!map.getLayer("points") || !map.getLayer("points-hit")) return;
+  const zoom=map.getZoom();
+  const count=currentResults.length;
+  let mode="none";
+
+  // Keep the map quiet at regional scale, then reveal separate dots sooner
+  // when an area is sparse. Dense areas still wait for a closer zoom.
+  if(zoom>=8.5){
+    if(count<=25) mode=zoom>=9.5 ? "all" : "none";
+    else if(count<=75) mode=zoom>=11.5 ? "all" : (zoom>=9.5 ? "heritage" : "none");
+    else mode=zoom>=13 ? "all" : (zoom>=11 ? "heritage" : "none");
+  }
+
+  // DOM markers provide a reliable, generous pointer target on desktop and touch.
+  map.setLayoutProperty("points","visibility","none");
+  map.setLayoutProperty("points-hit","visibility","none");
+  for(const entry of articleMarkers.values()){
+    const show=mode==="all" || (mode==="heritage" && entry.item.heritage);
+    entry.el.style.display=show ? "block" : "none";
+  }
+}
+
+function wikiIconSVG(){
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5h4M4 5l4 11 3.5-9M14 5h6M16 5l3 11 3.5-11"/></svg>`;
+}
+
+function renderList(items, force=false){
+  const list = document.getElementById("list");
+  const q = (document.getElementById("filter").value||"").trim();
+  if(q.length>=2 && !force) return;
+  const shown = items;
+  if(!shown.length){
+    list.innerHTML = `<div class="empty">No Wikipedia articles found in this area. Try zooming out or panning.</div>`;
+    return;
+  }
+  list.innerHTML = "";
+  shown.slice(0,120).forEach((a,idx)=>{
+    const row = document.createElement("div");
+    row.className = "row";
+    row.innerHTML =
+      `<div class="thumb" data-pid="${a.pageid}">${wikiIconSVG()}</div>
+       <div class="meta">
+         <div class="r-title">${escapeHtml(a.title)}</div>
+         <div class="r-sub">${a.heritage?'<span class="heritage-label">Heritage</span> · ':''}${fmtDist(a.dist)} away</div>
+       </div>
+       <div class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 6 6 6-6 6"/></svg></div>`;
+    row.addEventListener("click", ()=>selectArticle(a));
+    list.appendChild(row);
+    // lazy thumbnail — only prefetch for the first rows to keep panning fast;
+    // the rest still load their image when tapped (detail card).
+    if(idx < 28){
+      fetchDetails(a.pageid).then(d=>{
+        if(d.thumb){
+          const el = row.querySelector(".thumb");
+          if(el){ el.innerHTML=""; const img=new Image(); img.src=d.thumb;
+            img.style.objectFit="cover"; img.style.width="100%";img.style.height="100%"; el.appendChild(img); }
+        }
+      }).catch(()=>{});
+    }
+  });
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function renderGlobalResults(places,articles,query){
+  const list=document.getElementById("list");
+  list.innerHTML="";
+  if(places.length){
+    const heading=document.createElement("div"); heading.className="search-section"; heading.textContent="Places"; list.appendChild(heading);
+    places.forEach(place=>{
+      const row=document.createElement("button"); row.type="button"; row.className="row search-result-button";
+      row.innerHTML=`<div class="search-icon">⌖</div><div class="meta"><div class="r-title">${escapeHtml(place.label)}</div><div class="search-kind">${escapeHtml(place.kind)}</div></div><div class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 6 6 6-6 6"/></svg></div>`;
+      row.addEventListener("click",()=>selectPlaceResult(place)); list.appendChild(row);
+    });
+  }
+  if(articles.length){
+    const heading=document.createElement("div"); heading.className="search-section"; heading.textContent="Wikipedia articles"; list.appendChild(heading);
+    articles.forEach(article=>{
+      const row=document.createElement("button"); row.type="button"; row.className="row search-result-button";
+      const locationText=Number.isFinite(article.lat) ? "View on map" : "No map location";
+      row.innerHTML=`<div class="search-icon wiki">W</div><div class="meta"><div class="r-title">${escapeHtml(article.title)}</div><div class="search-kind">${locationText}</div></div><div class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 6 6 6-6 6"/></svg></div>`;
+      if(Number.isFinite(article.lat)) row.addEventListener("click",()=>selectArticleResult(article));
+      else row.disabled=true;
+      list.appendChild(row);
+    });
+  }
+  if(!places.length && !articles.length) list.innerHTML=`<div class="empty">No places or mapped Wikipedia articles found for “${escapeHtml(query)}”.</div>`;
+}
+async function runGlobalSearch(query){
+  const generation=++globalSearchGeneration;
+  document.getElementById("list").innerHTML='<div class="empty">Searching places and Wikipedia…</div>';
+  const [placeResult,articleResult]=await Promise.allSettled([searchPlaces(query),searchWikipedia(query)]);
+  if(generation!==globalSearchGeneration || document.getElementById("filter").value.trim()!==query) return;
+  const places=placeResult.status==="fulfilled" ? placeResult.value : [];
+  const articles=articleResult.status==="fulfilled" ? articleResult.value : [];
+  lastGlobalResults={places,articles};
+  renderGlobalResults(places,articles,query);
+}
+function clearSelectedArticle(){
+  const source=map.getSource("selected-article");
+  if(source) source.setData({type:"FeatureCollection",features:[]});
+}
+function selectPlaceResult(place){
+  document.getElementById("filter").value="";
+  clearSelectedArticle();
+  setSheet("hidden");
+  setTimeout(()=>{
+    if(Array.isArray(place.bbox) && place.bbox.length===4){
+      map.fitBounds([[place.bbox[0],place.bbox[1]],[place.bbox[2],place.bbox[3]]],{padding:{top:70,right:30,bottom:150,left:30},duration:900,maxZoom:14});
+    }else{
+      const zoom=["country","region"].includes(place.kind)?6:["place","locality"].includes(place.kind)?12:15;
+      flyToVisibleLocation(place.center,zoom,900);
+    }
+  },380);
+  toast(place.label,2200);
+}
+function selectArticleResult(article){
+  document.getElementById("filter").value="";
+  const ref=userLoc||map.getCenter();
+  const mapped={pageid:article.pageid,title:article.title,lat:article.lat,lon:article.lon,dist:haversine(ref.lat,ref.lng,article.lat,article.lon)};
+  const source=map.getSource("selected-article");
+  if(source) source.setData({type:"FeatureCollection",features:[{type:"Feature",geometry:{type:"Point",coordinates:[article.lon,article.lat]},properties:{title:article.title}}]});
+  setSheet("peek");
+  setTimeout(()=>flyToVisibleLocation([article.lon,article.lat],17,900),380);
+  openDetail(mapped);
+}
+
+// ---------- search flow ----------
+async function runSearch(center, radius, anchorCircleAtUser){
+  const key = `${center.lat.toFixed(3)},${center.lng.toFixed(3)},${Math.round(map.getZoom())}`;
+  if(key === lastQueryKey){ updatePointVisibility(); return; }
+  lastQueryKey = key;
+
+  let items;
+  if(queryCache.has(key)){
+    items = queryCache.get(key);
+  } else {
+    try { items = await geosearch(center.lng, center.lat, radius); }
+    catch(e){
+      if(!currentResults.length) toast("Couldn’t reach Wikipedia. Check your connection.");
+      return;
+    }
+    queryCache.set(key, items);
+    if(queryCache.size>60){ queryCache.delete(queryCache.keys().next().value); }
+  }
+
+  // compute distance from the user (not the query center) for a true "near me" feel
+  const ref = userLoc || center;
+  currentResults = items.map(a=>({
+    pageid:a.pageid, title:a.title, lat:a.lat, lon:a.lon,
+    dist: haversine(ref.lat, ref.lng, a.lat, a.lon),
+    heritage: heritageCache.get(a.pageid) || false
+  })).sort((x,y)=>x.dist-y.dist);
+
+  const generation = ++searchGeneration;
+  setArticles(currentResults);
+  renderList(currentResults);
+  annotateHeritage(currentResults, generation);
+
+  if(anchorCircleAtUser && userLoc && !circleSet){
+    const poly = circlePolygon(userLoc.lng, userLoc.lat, Math.min(radius, MAX_RADIUS));
+    const cs = map.getSource("perimeter");
+    if(cs){ cs.setData(poly); circleSet = true; }
+  }
+}
+
+// debounced viewport search as the user explores
+let moveTimer=null;
+map.on("moveend", ()=>{
+  clearTimeout(moveTimer);
+  updatePointVisibility();
+  moveTimer = setTimeout(()=>{
+    runSearch(map.getCenter(), viewportRadius(), !circleSet);
+  }, 450);
+});
+
+// ---------- selection / detail ----------
+async function selectArticle(a){
+  map.easeTo({center:[a.lon,a.lat], zoom:Math.max(map.getZoom(),16), duration:500});
+  openDetail(a);
+}
+async function openDetail(a){
+  const d = document.getElementById("detail");
+  document.getElementById("d-title").textContent = a.title;
+  document.getElementById("d-sub").textContent = fmtDist(a.dist) + " away";
+  const open = document.getElementById("d-open");
+  open.href = `https://${WIKI_LANG}.wikipedia.org/?curid=${a.pageid}`;
+  document.getElementById("d-dir").href =
+    `https://maps.apple.com/?daddr=${a.lat},${a.lon}`;
+  const img = document.getElementById("d-img");
+  const ex = document.getElementById("d-extract");
+  img.style.display="none"; ex.textContent="Loading…"; ex.classList.add("skeleton");
+  d.style.transform="";
+  d.style.transition="transform .36s cubic-bezier(.32,.72,0,1)";
+  d.classList.add("open");
+  setSheet("peek");
+  try{
+    const det = await fetchDetails(a.pageid);
+    if(det.thumb){ img.src=det.thumb; img.style.display="block"; }
+    ex.textContent = det.extract || "No summary available.";
+    ex.classList.remove("skeleton");
+  }catch(e){ ex.textContent="Couldn’t load details."; ex.classList.remove("skeleton"); }
+}
+function closeDetail(){
+  const detail=document.getElementById("detail");
+  detail.classList.remove("open");
+  detail.style.transform="";
+  detail.style.transition="transform .36s cubic-bezier(.32,.72,0,1)";
+  setSheet("hidden");
+}
+document.getElementById("d-close").addEventListener("click",closeDetail);
+(function detailDrag(){
+  const detail=document.getElementById("detail");
+  const grab=document.getElementById("detail-grabber");
+  let dragging=false,startY=0,offset=0;
+  function onDown(e){
+    if(!detail.classList.contains("open")) return;
+    dragging=true;startY=e.clientY;offset=0;
+    detail.style.transition="none";
+    if(grab.setPointerCapture) grab.setPointerCapture(e.pointerId);
+  }
+  function onMove(e){
+    if(!dragging) return;
+    offset=Math.max(0,e.clientY-startY);
+    detail.style.transform=`translateY(${offset}px)`;
+    if(e.cancelable) e.preventDefault();
+  }
+  function onUp(){
+    if(!dragging) return;
+    dragging=false;
+    if(offset>60) closeDetail();
+    else{
+      detail.style.transition="transform .3s cubic-bezier(.32,.72,0,1)";
+      detail.style.transform="translateY(0)";
+    }
+  }
+  grab.addEventListener("pointerdown",onDown);
+  grab.addEventListener("pointermove",onMove);
+  grab.addEventListener("pointerup",onUp);
+  grab.addEventListener("pointercancel",onUp);
+  grab.addEventListener("click",closeDetail);
+})();
+
+// ---------- geolocation ----------
+function flyToVisibleLocation(center, zoom, duration){
+  const sheet = document.getElementById("sheet");
+  const coveredHeight = sheet ? Math.max(0, window.innerHeight - sheet.getBoundingClientRect().top) : 0;
+  map.flyTo({
+    center, zoom, duration,
+    padding:{top:0,right:0,bottom:Math.min(coveredHeight, window.innerHeight * 0.72),left:0},
+    retainPadding:false
+  });
+}
+function locateUser(initial){
+  if(!("geolocation" in navigator)){ useFallback("Location isn’t available on this device."); return; }
+  if(locationWatchId !== null) return;
+  locationWatchId = navigator.geolocation.watchPosition(
+    pos=>{
+      userLoc = { lng:pos.coords.longitude, lat:pos.coords.latitude };
+      placeUserMarker();
+      if(Number.isFinite(pos.coords.heading)) setUserHeading(pos.coords.heading);
+      if(!locationCentered){
+        locationCentered = true;
+        flyToVisibleLocation([userLoc.lng,userLoc.lat], 17, 900);
+      }
+      // moveend will trigger the search + perimeter
+    },
+    err=>{
+      if(locationWatchId !== null) navigator.geolocation.clearWatch(locationWatchId);
+      locationWatchId = null;
+      if(initial) useFallback("Location blocked — showing a sample area. Enable location to see what’s near you.");
+      else toast("Couldn’t get your location.");
+    },
+    { enableHighAccuracy:true, timeout:10000, maximumAge:30000 }
+  );
+}
+function useFallback(msg){
+  toast(msg, 4000);
+  userLoc = { lng:DEFAULT_CENTER[0], lat:DEFAULT_CENTER[1] };
+  placeUserMarker();
+  flyToVisibleLocation(DEFAULT_CENTER, 16, 600);
+}
+function placeUserMarker(){
+  if(!userLoc) return;
+  if(userMarker){ userMarker.setLngLat([userLoc.lng,userLoc.lat]); return; }
+    const el = document.createElement("div");
+    el.className="user-dot";
+    el.setAttribute("role", "img");
+    el.setAttribute("aria-label", "Your current location");
+    el.innerHTML='<div class="pulse"></div><div class="heading"></div><div class="core"></div>';
+  userMarker = new mapboxgl.Marker({element:el}).setLngLat([userLoc.lng,userLoc.lat]).addTo(map);
+}
+function setUserHeading(degrees){
+  if(!userMarker || !Number.isFinite(degrees)) return;
+  const el = userMarker.getElement();
+  el.style.setProperty("--heading", `${degrees}deg`);
+  el.classList.add("has-heading");
+}
+function handleOrientation(event){
+  let heading = Number.isFinite(event.webkitCompassHeading) ? event.webkitCompassHeading : null;
+  if(heading === null && event.absolute && Number.isFinite(event.alpha)) heading = (360 - event.alpha) % 360;
+  if(heading !== null) setUserHeading(heading);
+}
+function startHeadingListener(){
+  if(headingListening) return;
+  headingListening = true;
+  window.addEventListener("deviceorientationabsolute", handleOrientation, true);
+  window.addEventListener("deviceorientation", handleOrientation, true);
+}
+async function enableHeading(){
+  try{
+    if(typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"){
+      if(await DeviceOrientationEvent.requestPermission() !== "granted"){
+        toast("Motion access is needed to show which way you’re facing.");
+        return;
+      }
+    }
+    startHeadingListener();
+  }catch(e){ toast("Couldn’t enable the direction compass."); }
+}
+if(typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission !== "function"){
+  startHeadingListener();
+}
+document.getElementById("recenter").addEventListener("click", async ()=>{
+  await enableHeading();
+  if(userLoc){ flyToVisibleLocation([userLoc.lng,userLoc.lat], 17, 600); }
+  else locateUser(false);
+});
+document.getElementById("pitch").addEventListener("click", ()=>{
+  map.easeTo({pitch:map.getPitch()>10 ? 0 : 45,duration:500});
+});
+
+// ---------- map load: sources + layers ----------
+map.on("load", ()=>{
+  // perimeter circle
+  map.addSource("perimeter", {type:"geojson", data:{type:"FeatureCollection",features:[]}});
+  map.addLayer({id:"perimeter-fill",type:"fill",source:"perimeter",
+    paint:{"fill-color":"#007aff","fill-opacity":0.08}});
+  map.addLayer({id:"perimeter-line",type:"line",source:"perimeter",
+    paint:{"line-color":"#007aff","line-width":1.5,"line-opacity":0.5,"line-dasharray":[2,2]}});
+
+  // articles — always show each place separately
+  map.addSource("wiki", {
+    type:"geojson", data:{type:"FeatureCollection",features:[]}
+  });
+  map.addLayer({id:"points",type:"circle",source:"wiki",
+    paint:{
+      "circle-color":["case",["==",["get","heritage"],true],"#ff9500","#ff3b30"],"circle-radius":9,
+      "circle-stroke-width":2.5,"circle-stroke-color":"#fff",
+      "circle-opacity":0.95
+    }});
+  // A transparent, larger hit layer keeps desktop and touch clicks forgiving.
+  map.addLayer({id:"points-hit",type:"circle",source:"wiki",
+    paint:{"circle-color":"#000","circle-radius":24,"circle-opacity":0.01}});
+  updatePointVisibility();
+  map.addSource("selected-article",{type:"geojson",data:{type:"FeatureCollection",features:[]}});
+  map.addLayer({id:"selected-article",type:"circle",source:"selected-article",
+    paint:{"circle-color":"#ffd60a","circle-radius":11,"circle-stroke-width":4,"circle-stroke-color":"#007aff","circle-opacity":1}});
+
+  // interactions
+  map.on("click","points-hit", e=>{
+    const p=e.features[0].properties;
+    const c=e.features[0].geometry.coordinates;
+    const ref=userLoc||map.getCenter();
+    openDetail({pageid:p.pageid, title:p.title, lat:c[1], lon:c[0],
+      dist:haversine(ref.lat,ref.lng,c[1],c[0])});
+  });
+  ["points-hit"].forEach(l=>{
+    map.on("mouseenter",l,()=>map.getCanvas().style.cursor="pointer");
+    map.on("mouseleave",l,()=>map.getCanvas().style.cursor="");
+  });
+
+  locateUser(true);
+});
+
+// ---------- global place + article search ----------
+document.getElementById("filter").addEventListener("input",e=>{
+  clearTimeout(globalSearchTimer);
+  const query=e.target.value.trim();
+  if(query.length<2){
+    ++globalSearchGeneration;
+    renderList(currentResults,true);
+    return;
+  }
+  globalSearchTimer=setTimeout(()=>runGlobalSearch(query),350);
+});
+document.getElementById("filter").addEventListener("focus",()=>setSheet("half"));
+document.getElementById("filter").addEventListener("keydown",e=>{
+  if(e.key!=="Enter") return;
+  const first=lastGlobalResults.places[0] || lastGlobalResults.articles.find(a=>Number.isFinite(a.lat));
+  if(!first) return;
+  e.preventDefault();
+  if("center" in first) selectPlaceResult(first); else selectArticleResult(first);
+});
+
+// ---------- bottom sheet drag + snap ----------
+(function sheetDrag(){
+  const sheet=document.getElementById("sheet");
+  const grab=document.getElementById("grabber");
+  const vh=()=>window.innerHeight;
+  const snaps=()=>({ hidden:vh()*0.92, full:0, half:vh()*0.42, peek:vh()*0.88-120 }); // translateY px (0=full open)
+  let current="hidden", startY=0, startT=0, dragging=false;
+
+  window.setSheet=function(name){
+    current=name;
+    sheet.style.transition="transform .36s cubic-bezier(.32,.72,0,1)";
+    sheet.style.transform=`translateY(${snaps()[name]}px)`;
+  };
+  function onDown(e){
+    dragging=true; sheet.style.transition="none";
+    startY=(e.touches?e.touches[0].clientY:e.clientY);
+    startT=snaps()[current];
+    window.addEventListener("pointermove",onMove,{passive:false});
+    window.addEventListener("pointerup",onUp);
+    window.addEventListener("touchmove",onMove,{passive:false});
+    window.addEventListener("touchend",onUp);
+  }
+  function onMove(e){
+    if(!dragging) return;
+    const y=(e.touches?e.touches[0].clientY:e.clientY);
+    let t=startT+(y-startY);
+    t=Math.max(0, Math.min(snaps().hidden, t));
+    sheet.style.transform=`translateY(${t}px)`;
+    if(e.cancelable) e.preventDefault();
+  }
+  function onUp(){
+    if(!dragging) return; dragging=false;
+    const cur=parseFloat(sheet.style.transform.replace(/[^0-9.]/g,""))||0;
+    const s=snaps();
+    const nearest=Object.keys(s).reduce((a,b)=>Math.abs(s[b]-cur)<Math.abs(s[a]-cur)?b:a);
+    setSheet(nearest);
+    window.removeEventListener("pointermove",onMove);
+    window.removeEventListener("pointerup",onUp);
+    window.removeEventListener("touchmove",onMove);
+    window.removeEventListener("touchend",onUp);
+  }
+  grab.addEventListener("pointerdown",onDown);
+  grab.addEventListener("touchstart",onDown,{passive:true});
+  window.addEventListener("resize",()=>setSheet(current));
+  setSheet("hidden");
+})();
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="theme-color" content="#f2f2f7" />
+<title>Nearby — Wikipedia Map</title>
+
+<!-- Installable PWA manifest (inlined so this is a single file) -->
+<link rel="manifest" href='data:application/manifest+json,{"name":"Nearby","short_name":"Nearby","display":"standalone","background_color":"%23f2f2f7","theme_color":"%23f2f2f7","start_url":"."}' />
+
+<link href="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.css" rel="stylesheet" />
+<script src="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.js"></script>
+
+<style>
+  :root{
+    --bg:#f2f2f7;
+    --card:rgba(255,255,255,0.72);
+    --card-solid:#ffffff;
+    --sep:rgba(60,60,67,0.12);
+    --label:#000;
+    --label2:rgba(60,60,67,0.6);
+    --label3:rgba(60,60,67,0.3);
+    --blue:#007aff;
+    --accent:#ff3b30; /* SwiftUI systemRed */
+    --heritage:#ff9500; /* SwiftUI systemOrange */
+    --safe-top:env(safe-area-inset-top,0px);
+    --safe-bottom:env(safe-area-inset-bottom,0px);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro",Inter,system-ui,sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#000;
+      --card:rgba(30,30,32,0.76);
+      --card-solid:#1c1c1e;
+      --sep:rgba(84,84,88,0.5);
+      --label:#fff;
+      --label2:rgba(235,235,245,0.6);
+      --label3:rgba(235,235,245,0.3);
+    }
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{
+    margin:0;padding:0;height:100%;width:100%;
+    position:fixed;overflow:hidden;overscroll-behavior:none;
+    background:var(--bg);color:var(--label);
+    -webkit-font-smoothing:antialiased;
+  }
+  #map{position:absolute;inset:0;}
+
+  /* Top-right floating controls, Apple Maps style */
+  .controls{
+    position:absolute;top:calc(var(--safe-top) + 150px);right:16px;z-index:5;
+    display:flex;flex-direction:column;gap:10px;
+  }
+  .ctrl-btn{
+    width:48px;height:48px;border-radius:50%;border:none;
+    background:rgba(0,0,0,.72);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    box-shadow:0 0 12px rgba(0,0,0,.24);border:1px solid rgba(255,255,255,.16);
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+    color:#fff;
+  }
+  .ctrl-btn:active{transform:scale(0.94);}
+  .ctrl-btn svg{width:22px;height:22px;}
+  .ctrl-btn#pitch{font-size:18px;font-weight:500;}
+  .map-legend{
+    position:absolute;top:calc(var(--safe-top) + 12px);left:12px;z-index:5;
+    display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;
+    background:rgba(0,0,0,.72);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    box-shadow:0 0 12px rgba(0,0,0,.24);font-size:12px;font-weight:600;color:#fff;
+  }
+  .legend-item{display:flex;align-items:center;gap:5px;white-space:nowrap;}
+  .legend-dot{width:10px;height:10px;border-radius:50%;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.12);}
+  .legend-dot.heritage{background:var(--heritage);}
+  .legend-dot.other{background:var(--accent);}
+
+  /* Toast */
+  #toast{
+    position:absolute;left:50%;top:calc(var(--safe-top) + 14px);transform:translateX(-50%);
+    z-index:20;background:var(--card);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    padding:10px 16px;border-radius:20px;font-size:14px;color:var(--label);
+    box-shadow:0 2px 10px rgba(0,0,0,0.15);opacity:0;transition:opacity .25s;pointer-events:none;
+    max-width:84%;text-align:center;
+  }
+  #toast.show{opacity:1;}
+
+  /* User location dot */
+  .user-dot{width:26px;height:26px;position:relative;pointer-events:none;z-index:5;}
+  .user-dot .core{
+    position:absolute;left:50%;top:50%;width:16px;height:16px;
+    transform:translate(-50%,-50%);border-radius:50%;background:#0a84ff;
+    border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.35),0 0 0 1px rgba(0,122,255,.25);z-index:2;
+  }
+  .user-dot .pulse{
+    position:absolute;left:50%;top:50%;width:44px;height:44px;
+    transform:translate(-50%,-50%);border-radius:50%;background:rgba(10,132,255,.22);
+    box-shadow:0 0 0 1px rgba(10,132,255,.12);animation:locationPulse 2.4s ease-out infinite;z-index:1;
+  }
+  .user-dot .heading{
+    position:absolute;left:50%;top:50%;width:0;height:0;
+    border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:15px solid #0a84ff;
+    transform:translate(-50%,-100%) rotate(var(--heading,0deg));transform-origin:50% 100%;
+    filter:drop-shadow(0 -1px 0 #fff) drop-shadow(1px 0 0 #fff) drop-shadow(-1px 0 0 #fff);z-index:1;
+    opacity:0;transition:transform .2s linear,opacity .2s;
+  }
+  .user-dot.has-heading .heading{opacity:1;}
+  .article-dot{
     width:14px;height:14px;padding:0;border:2px solid #fff;border-radius:50%;
     box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:pointer;pointer-events:auto;
   }
