@@ -52,7 +52,7 @@
 
   /* Top-right floating controls, Apple Maps style */
   .controls{
-    position:absolute;top:calc(var(--safe-top) + 12px);right:12px;z-index:5;
+    position:absolute;top:calc(var(--safe-top) + 150px);right:16px;z-index:5;
     display:flex;flex-direction:column;gap:10px;
   }
   .ctrl-btn{
@@ -64,6 +64,7 @@
   }
   .ctrl-btn:active{transform:scale(0.94);}
   .ctrl-btn svg{width:22px;height:22px;}
+  .ctrl-btn#pitch{font-size:18px;font-weight:500;}
   .map-legend{
     position:absolute;top:calc(var(--safe-top) + 12px);left:12px;z-index:5;
     display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;
@@ -116,8 +117,8 @@
   #sheet{
     position:absolute;left:0;right:0;bottom:0;z-index:10;
     height:88vh;
-    background:var(--card);backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%);
-    border-top-left-radius:14px;border-top-right-radius:14px;
+    background:rgba(242,242,247,.94);backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%);
+    border-top-left-radius:24px;border-top-right-radius:24px;
     box-shadow:0 -2px 24px rgba(0,0,0,0.16);
     transform:translateY(0);
     transition:transform .36s cubic-bezier(.32,.72,0,1);
@@ -134,6 +135,7 @@
     backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
     box-shadow:0 0 12px rgba(0,0,0,.24);
   }
+  .top-search{position:absolute;top:calc(var(--safe-top) + 74px);left:24px;right:24px;z-index:18;}
   .search input{
     border:none;background:transparent;outline:none;flex:1;font-size:17px;color:#fff;
     font-family:inherit;
@@ -168,12 +170,12 @@
   /* Place detail card */
   #detail{
     position:absolute;left:0;right:0;bottom:0;z-index:15;
-    background:var(--card-solid);
-    border-top-left-radius:14px;border-top-right-radius:14px;
+    background:var(--bg);
+    border-top-left-radius:24px;border-top-right-radius:24px;
     box-shadow:0 -2px 24px rgba(0,0,0,0.22);
     transform:translateY(110%);
     transition:transform .36s cubic-bezier(.32,.72,0,1);
-    padding:14px 16px calc(var(--safe-bottom) + 18px);
+    padding:14px 22px calc(var(--safe-bottom) + 22px);
     max-height:80vh;overflow-y:auto;
   }
   #detail.open{transform:translateY(0);}
@@ -192,7 +194,7 @@
     background:var(--sep);color:var(--label2);cursor:pointer;font-size:17px;
     display:flex;align-items:center;justify-content:center;
   }
-  #d-img{width:100%;height:170px;object-fit:cover;border-radius:12px;margin:12px 0;background:var(--sep);display:none;}
+  #d-img{width:calc(100% + 44px);height:270px;object-fit:cover;border-radius:0;margin:-14px -22px 22px;background:var(--sep);display:none;}
   #d-extract{font-size:17px;line-height:1.7;color:var(--label);margin:4px 0 14px;}
   .d-actions{display:flex;gap:10px;}
   .btn{
@@ -209,6 +211,12 @@
 <div id="map"></div>
 
 <div class="controls">
+  <button class="ctrl-btn" id="pitch" title="Toggle 3D map" aria-label="Toggle 3D map">3D</button>
+  <button class="ctrl-btn" id="show-nearby" title="Show nearby articles" aria-label="Show nearby articles">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 5.5 9 3l6 2.5L20 3v15.5l-5 2.5-6-2.5-5 2.5z"/><path d="M9 3v15.5M15 5.5V21"/>
+    </svg>
+  </button>
   <button class="ctrl-btn" id="recenter" title="Center on my location" aria-label="Center on my location">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>
@@ -223,15 +231,17 @@
 
 <div id="toast"></div>
 
+<!-- Floating Maps-style search field -->
+<div class="search top-search">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg>
+  <input id="filter" type="search" placeholder="Search Maps" autocomplete="off" enterkeyhint="search" />
+</div>
+
 <!-- Bottom sheet -->
 <div id="sheet">
   <div class="grabber-wrap" id="grabber"><div class="grabber"></div></div>
   <div class="sheet-head">
     <h1 class="sheet-title">Nearby</h1>
-    <div class="search">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg>
-      <input id="filter" type="search" placeholder="Search cities, countries, or articles" autocomplete="off" enterkeyhint="search" />
-    </div>
   </div>
   <div class="list" id="list"><div class="empty">Finding your location…</div></div>
 </div>
@@ -776,6 +786,10 @@ document.getElementById("recenter").addEventListener("click", async ()=>{
   if(userLoc){ flyToVisibleLocation([userLoc.lng,userLoc.lat], 17, 600); }
   else locateUser(false);
 });
+document.getElementById("pitch").addEventListener("click", ()=>{
+  map.easeTo({pitch:map.getPitch()>10 ? 0 : 45,duration:500});
+});
+document.getElementById("show-nearby").addEventListener("click", ()=>setSheet("half"));
 
 // ---------- map load: sources + layers ----------
 map.on("load", ()=>{
