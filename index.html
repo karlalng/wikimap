@@ -800,7 +800,7 @@ map.on("load", ()=>{
   });
   map.addLayer({id:"points",type:"circle",source:"wiki",
     paint:{
-      "circle-color":["case",["==",["get","heritage"],true],"#ff9500","#ff3b30"],"circle-radius":7,
+      "circle-color":["case",["==",["get","heritage"],true],"#ff9500","#ff3b30"],"circle-radius":9,
       "circle-stroke-width":2.5,"circle-stroke-color":"#fff",
       "circle-opacity":0.95
     }});
@@ -810,9 +810,12 @@ map.on("load", ()=>{
     paint:{"circle-color":"#ffd60a","circle-radius":11,"circle-stroke-width":4,"circle-stroke-color":"#007aff","circle-opacity":1}});
 
   // interactions
-  map.on("click","points", e=>{
-    const p=e.features[0].properties;
-    const c=e.features[0].geometry.coordinates;
+  map.on("click", e=>{
+    const x=e.point.x, y=e.point.y;
+    const nearby=map.queryRenderedFeatures([[x-22,y-22],[x+22,y+22]],{layers:["points"]});
+    if(!nearby.length) return;
+    const p=nearby[0].properties;
+    const c=nearby[0].geometry.coordinates;
     const ref=userLoc||map.getCenter();
     openDetail({pageid:p.pageid, title:p.title, lat:c[1], lon:c[0],
       dist:haversine(ref.lat,ref.lng,c[1],c[0])});
