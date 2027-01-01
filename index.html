@@ -106,6 +106,11 @@
     opacity:0;transition:transform .2s linear,opacity .2s;
   }
   .user-dot.has-heading .heading{opacity:1;}
+  .article-dot{
+    width:14px;height:14px;padding:0;border:2px solid #fff;border-radius:50%;
+    box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:pointer;pointer-events:auto;
+  }
+  .article-dot:active{transform:scale(.88);}
   @keyframes locationPulse{
     0%{transform:translate(-50%,-50%) scale(.55);opacity:.9}
     70%{opacity:.22}
@@ -291,6 +296,7 @@ let userMarker = null;
 let locationWatchId = null;
 let locationCentered = false;
 let headingListening = false;
+let articleMarkers = new Map();
 
 // ---------- map ----------
 mapboxgl.accessToken = MAPBOX_TOKEN;
@@ -457,7 +463,27 @@ function toFeatureCollection(items){
 function setArticles(items){
   const src = map.getSource("wiki");
   if(src) src.setData(toFeatureCollection(items));
+  syncArticleMarkers(items);
   updatePointVisibility();
+}
+function syncArticleMarkers(items){
+  const incoming=new Set(items.map(a=>a.pageid));
+  for(const [pageid,entry] of articleMarkers){
+    if(!incoming.has(pageid)){ entry.marker.remove(); articleMarkers.delete(pageid); }
+  }
+  items.forEach(a=>{
+    if(!Number.isFinite(a.lat) || !Number.isFinite(a.lon)) return;
+    let entry=articleMarkers.get(a.pageid);
+    if(!entry){
+      const el=document.createElement("button");
+      el.type="button"; el.className="article-dot"; el.title=a.title;
+      el.addEventListener("click",e=>{ e.stopPropagation(); openDetail(a); });
+      entry={marker:new mapboxgl.Marker({element:el,anchor:"center"}).setLngLat([a.lon,a.lat]).addTo(map),el,item:a};
+      articleMarkers.set(a.pageid,entry);
+    }
+    entry.item=a;
+    entry.el.style.background=a.heritage ? "#ff9500" : "#ff3b30";
+  });
 }
 function updatePointVisibility(){
   if(!map.getLayer("points") || !map.getLayer("points-hit")) return;
@@ -473,11 +499,13 @@ function updatePointVisibility(){
     else mode=zoom>=13 ? "all" : (zoom>=11 ? "heritage" : "none");
   }
 
-  const visibility=mode==="none" ? "none" : "visible";
-  map.setLayoutProperty("points","visibility",visibility);
-  map.setLayoutProperty("points-hit","visibility",visibility);
-  map.setFilter("points",mode==="heritage" ? ["==",["get","heritage"],true] : null);
-  map.setFilter("points-hit",mode==="heritage" ? ["==",["get","heritage"],true] : null);
+  // DOM markers provide a reliable, generous pointer target on desktop and touch.
+  map.setLayoutProperty("points","visibility","none");
+  map.setLayoutProperty("points-hit","visibility","none");
+  for(const entry of articleMarkers.values()){
+    const show=mode==="all" || (mode==="heritage" && entry.item.heritage);
+    entry.el.style.display=show ? "block" : "none";
+  }
 }
 
 function wikiIconSVG(){
