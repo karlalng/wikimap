@@ -127,7 +127,7 @@
   /* Bottom sheet */
   #sheet{
     position:absolute;left:0;right:0;bottom:0;z-index:100;
-    height:88vh;
+    height:min(80vh,720px);
     background:rgba(242,242,247,.94);backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%);
     border-top-left-radius:24px;border-top-right-radius:24px;
     box-shadow:0 -2px 24px rgba(0,0,0,0.16);
@@ -916,7 +916,12 @@ document.getElementById("filter").addEventListener("keydown",e=>{
   const sheet=document.getElementById("sheet");
   const grab=document.getElementById("grabber");
   const vh=()=>window.innerHeight;
-  const snaps=()=>({ hidden:vh()*0.92, full:0, half:vh()*0.42, peek:vh()*0.88-120 }); // translateY px (0=full open)
+  // Base snap points on the sheet's actual height so it never leaves a
+  // stray title/blank strip visible when hidden, regardless of viewport size.
+  const snaps=()=>{
+    const h=sheet.getBoundingClientRect().height;
+    return { hidden:h+8, full:0, half:Math.max(0,h-vh()*0.58), peek:Math.max(0,h-64) };
+  }; // translateY px (0=full open)
   let current="hidden", startY=0, startT=0, dragging=false;
 
   window.setSheet=function(name){
