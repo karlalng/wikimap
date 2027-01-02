@@ -321,7 +321,9 @@ const map = new mapboxgl.Map({
     layers:[{id:"mapbox-streets",type:"raster",source:"mapbox-streets"}]
   },
   center: DEFAULT_CENTER,
-  zoom: 16
+  // Start wide enough to show the surrounding neighborhood rather than a
+  // single street's worth of nearby Wikipedia results.
+  zoom: 14.5
 });
 map.dragRotate.disable();
 map.touchZoomRotate.disableRotation();
@@ -754,7 +756,7 @@ function locateUser(initial){
       if(Number.isFinite(pos.coords.heading)) setUserHeading(pos.coords.heading);
       if(!locationCentered){
         locationCentered = true;
-        flyToVisibleLocation([userLoc.lng,userLoc.lat], 17, 900);
+        flyToVisibleLocation([userLoc.lng,userLoc.lat], 15.5, 900);
       }
       // moveend will trigger the search + perimeter
     },
@@ -772,7 +774,7 @@ function useFallback(msg){
   if(typeof setSheet === "function") setSheet("hidden");
   userLoc = { lng:DEFAULT_CENTER[0], lat:DEFAULT_CENTER[1] };
   placeUserMarker();
-  flyToVisibleLocation(DEFAULT_CENTER, 16, 600);
+  flyToVisibleLocation(DEFAULT_CENTER, 14.5, 600);
 }
 function placeUserMarker(){
   if(!userLoc) return;
