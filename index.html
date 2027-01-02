@@ -79,7 +79,7 @@
   /* Toast */
   #toast{
     position:absolute;left:50%;top:calc(var(--safe-top) + 14px);transform:translateX(-50%);
-    z-index:20;background:var(--card);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    z-index:200;background:var(--card);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
     padding:10px 16px;border-radius:20px;font-size:14px;color:var(--label);
     box-shadow:0 2px 10px rgba(0,0,0,0.15);opacity:0;transition:opacity .25s;pointer-events:none;
     max-width:84%;text-align:center;
@@ -126,7 +126,7 @@
 
   /* Bottom sheet */
   #sheet{
-    position:absolute;left:0;right:0;bottom:0;z-index:10;
+    position:absolute;left:0;right:0;bottom:0;z-index:100;
     height:88vh;
     background:rgba(242,242,247,.94);backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%);
     border-top-left-radius:24px;border-top-right-radius:24px;
@@ -180,7 +180,7 @@
 
   /* Place detail card */
   #detail{
-    position:absolute;left:0;right:0;bottom:0;z-index:15;
+    position:absolute;left:0;right:0;bottom:0;z-index:110;
     background:var(--bg);
     border-top-left-radius:24px;border-top-right-radius:24px;
     box-shadow:0 -2px 24px rgba(0,0,0,0.22);
@@ -788,14 +788,14 @@ function locateUser(initial){
     err=>{
       if(locationWatchId !== null) navigator.geolocation.clearWatch(locationWatchId);
       locationWatchId = null;
-      if(initial) useFallback("Location blocked — showing a sample area. Enable location to see what’s near you.");
+      if(initial) useFallback("Location blocked — showing a sample area. Enable location to see what’s near you.", false);
       else toast("Couldn’t get your location.");
     },
     { enableHighAccuracy:true, timeout:10000, maximumAge:30000 }
   );
 }
-function useFallback(msg){
-  toast(msg, 4000);
+function useFallback(msg, notify=true){
+  if(notify) toast(msg, 4000);
   if(typeof setSheet === "function") setSheet("hidden");
   userLoc = { lng:DEFAULT_CENTER[0], lat:DEFAULT_CENTER[1] };
   placeUserMarker();
