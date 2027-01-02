@@ -181,13 +181,14 @@
   /* Place detail card */
   #detail{
     position:absolute;left:0;right:0;bottom:0;z-index:110;
+    height:80vh;
     background:var(--bg);
     border-top-left-radius:24px;border-top-right-radius:24px;
     box-shadow:0 -2px 24px rgba(0,0,0,0.22);
     transform:translateY(110%);
     transition:transform .36s cubic-bezier(.32,.72,0,1);
     padding:14px 22px calc(var(--safe-bottom) + 22px);
-    max-height:80vh;overflow-y:auto;
+    max-height:none;overflow-y:auto;
   }
   #detail.open{transform:translateY(0);}
   .detail-grabber-wrap{
